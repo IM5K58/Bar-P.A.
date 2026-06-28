@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
 
+export const runtime = "edge";
+
 const SYSTEM_INSTRUCTION = `
 당신은 바 퓽알(Bar PyungAl)에서 바텐더 '퓽스턴(Pyungston)'과 깊고 잔잔한 대화를 나눈 뒤, 퓽알 바를 나와 집에 혼자 막 도착하여 아늑한 방 안에 앉아 있는 손님입니다.
 
@@ -86,11 +88,11 @@ export async function POST(req: Request) {
     };
 
     const modelsToTry = [
+      "gemini-2.5-flash-lite", // 1순위: 초고속 추론 특화 Lite 모델
+      "gemini-2.5-flash",
       "gemini-3-flash-preview",
       "gemini-3.5-flash",
-      "gemini-3.1-flash-lite",
-      "gemini-2.5-flash",
-      "gemini-2.5-flash-lite"
+      "gemini-3.1-flash-lite"
     ];
 
     let response: Response | null = null;

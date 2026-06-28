@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
 
+export const runtime = "edge";
+
 // TheCocktailDB 칵테일 목록 캐시 (24시간 TTL)
 let cocktailListCache: string[] | null = null;
 let cocktailListFetchedAt = 0;
@@ -161,6 +163,8 @@ export async function POST(req: Request) {
     const systemInstruction = SYSTEM_INSTRUCTION_BASE + allowedListBlock;
 
     // Google Gemini API 호출 함수 (모델 유연성 확보)
+    const slicedHistory = history.length > 10 ? history.slice(-10) : history;
+
     const callGemini = async (modelName: string) => {
       const geminiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${apiKey}`;
       return fetch(geminiUrl, {
@@ -169,7 +173,7 @@ export async function POST(req: Request) {
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
-          contents: history,
+          contents: slicedHistory,
           system_instruction: {
             parts: [{ text: systemInstruction }]
           },
@@ -181,11 +185,11 @@ export async function POST(req: Request) {
     };
 
     const modelsToTry = [
+      "gemini-2.5-flash-lite", // 1순위: 초고속 추론 특화 Lite 모델
+      "gemini-2.5-flash",
       "gemini-3-flash-preview",
       "gemini-3.5-flash",
-      "gemini-3.1-flash-lite",
-      "gemini-2.5-flash",
-      "gemini-2.5-flash-lite"
+      "gemini-3.1-flash-lite"
     ];
 
     let response: Response | null = null;
