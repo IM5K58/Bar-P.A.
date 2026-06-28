@@ -2,7 +2,7 @@
 > **"어서오십시오. 퓽알바에 오신 것을 환영합니다. 오늘 밤, 어떤 칵테일로 준비해 드릴까요?"**
 
 오늘 밤, 당신에게 맞는 칵테일을 퓽알 바에서 즐겨 보세요.
-
+<img width="1024" height="1024" alt="cocktail offering" src="https://github.com/user-attachments/assets/b8f12306-9825-4dfb-9ad7-6c8a415715b8" />
 
 ---
 
