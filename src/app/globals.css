@@ -1,26 +1,1599 @@
-@import "tailwindcss";
+@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;800&family=Noto+Serif+KR:wght@300;400;500;600;700&family=Outfit:wght@300;400;500&display=swap');
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --font-title: 'Cinzel', serif;
+  --font-body: 'Outfit', sans-serif;
+  --font-serif: 'Noto Serif KR', serif;
+  
+  --neon-red: #ff2a5f;
+  --neon-blue: #00f0ff;
+  --neon-purple: #bd00ff;
+  --neon-gold: #ffb700;
+  
+  --bg-dark: #050508;
+  --text-light: #f5f5fa;
+  --glass-bg: rgba(10, 10, 15, 0.7);
+  --glass-border: rgba(255, 255, 255, 0.08);
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background-color: var(--bg-dark);
+  color: var(--text-light);
+  font-family: var(--font-body);
+  overflow: hidden;
+  height: 100vh;
+  width: 100vw;
 }
+
+/* 메인 프레임 */
+.app-container {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+/* ==========================================================================
+   1. 바 외부 화면 (Outside View)
+   ========================================================================== */
+.outside-view {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-image: linear-gradient(to bottom, rgba(5, 5, 8, 0.4), rgba(5, 5, 8, 0.85)), url('/bar outside.jpg?v=6');
+  background-size: cover;
+  background-position: center;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  transition: transform 4.5s cubic-bezier(0.25, 1, 0.5, 1), filter 4.5s ease-in-out;
+  z-index: 10;
+}
+
+/* 카메라 줌인 효과 */
+.outside-view.zoomed {
+  transform: scale(1.4) translateY(2%);
+  filter: blur(4px) brightness(0.6);
+}
+
+.outside-header {
+  text-align: center;
+  margin-bottom: 3rem;
+  z-index: 12;
+}
+
+.outside-subtitle {
+  font-family: var(--font-title);
+  font-size: 1rem;
+  letter-spacing: 0.4em;
+  color: var(--neon-gold); /* 파란색 대신 황동 골드로 통일 */
+  text-transform: uppercase;
+  margin-bottom: 0.5rem;
+  text-shadow: 0 0 10px rgba(255, 183, 0, 0.6);
+  animation: neon-pulse-gold 2s infinite alternate; /* 골드 펄스 효과 매핑 */
+}
+
+.outside-title {
+  font-family: var(--font-title);
+  font-size: 3.5rem;
+  font-weight: 800;
+  letter-spacing: 0.15em;
+  color: #fff;
+  text-transform: uppercase;
+  text-shadow: 
+    0 0 5px #fff,
+    0 0 15px var(--neon-red),
+    0 0 30px var(--neon-red);
+  animation: neon-pulse-red 3s infinite alternate;
+}
+
+/* 입장 버튼 (Neon Button) */
+.btn-enter {
+  font-family: var(--font-title);
+  font-size: 1.25rem; /* 글자 크기 미세 조정 */
+  font-weight: 600;
+  letter-spacing: 0.25em;
+  color: #fff;
+  background: rgba(18, 14, 11, 0.65); /* 위스키/가죽 감성의 어두운 갈색 반투명 */
+  border: 2px solid var(--neon-gold); /* 골드 네온 보더 */
+  padding: 1.2rem 3rem;
+  cursor: pointer;
+  border-radius: 4px;
+  position: relative;
+  overflow: hidden;
+  transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  box-shadow: 
+    0 0 12px rgba(255, 183, 0, 0.3),
+    inset 0 0 12px rgba(255, 183, 0, 0.2);
+  backdrop-filter: blur(10px);
+  z-index: 12;
+}
+
+.btn-enter:hover {
+  color: var(--bg-dark);
+  background: var(--neon-gold); /* 호버 시 가득 차는 황동 골드 불빛 */
+  box-shadow: 
+    0 0 30px var(--neon-gold),
+    0 0 60px rgba(255, 183, 0, 0.6);
+  text-shadow: none;
+}
+
+.btn-enter::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.2),
+    transparent
+  );
+  transition: 0.5s;
+}
+
+.btn-enter:hover::before {
+  left: 100%;
+}
+
+/* ==========================================================================
+   2. 어두운 오버레이 전환 화면 (Transition Overlay)
+   ========================================================================== */
+.transition-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: #000;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 1.8s ease-in-out;
+  z-index: 20;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.transition-overlay.active {
+  opacity: 1;
+  pointer-events: all;
+}
+
+/* 암전 속 연출 텍스트 */
+.transition-text {
+  font-family: var(--font-title);
+  font-size: 1.1rem;
+  letter-spacing: 0.3em;
+  color: rgba(255, 255, 255, 0.7);
+  opacity: 0;
+  transition: opacity 0.8s ease;
+}
+
+.transition-overlay.active .transition-text {
+  opacity: 1;
+  animation: pulse-text 2s infinite alternate;
+}
+
+/* ==========================================================================
+   3. 바 내부 화면 (Inside View)
+   ========================================================================== */
+.inside-view {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-image: linear-gradient(to bottom, rgba(5, 5, 8, 0.1), rgba(5, 5, 8, 0.7)), url('/bar inside.jpg');
+  background-size: cover;
+  background-position: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 2s ease-in-out;
+  z-index: 5;
+}
+
+.inside-view.active {
+  opacity: 1;
+  pointer-events: all;
+}
+
+/* 바텐더 캐릭터 컨테이너 */
+.bartender-container {
+  position: absolute;
+  bottom: 38%; /* 바 카운터 뒤에 서 있도록 세로 위치 조정 */
+  left: 50%;
+  transform: translateX(-50%);
+  width: 380px;
+  height: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  z-index: 6;
+  opacity: 0;
+  transform: translate(-50%, 20px);
+  transition: opacity 1.5s ease-out 0.8s, transform 1.5s cubic-bezier(0.16, 1, 0.3, 1) 0.8s;
+}
+
+.inside-view.active .bartender-container {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+.bartender-sprite-wrapper {
+  position: relative;
+  width: 100%;
+  cursor: pointer;
+}
+
+.bartender-image {
+  width: 100%;
+  height: auto;
+  display: block;
+  filter: drop-shadow(0 10px 20px rgba(0, 0, 0, 0.8));
+  transition: transform 0.2s ease;
+}
+
+
+
+.dialogue-bubble {
+  position: absolute;
+  bottom: calc(100% + 15px); /* top 대신 bottom 기준으로 고정하여 대사가 길어질 때 위로 확장되도록 설정 */
+  width: max-content;
+  max-width: 480px;
+  text-align: center;
+  opacity: 0;
+  transform: translateY(15px);
+  transition: opacity 0.5s ease 0.8s, transform 0.5s cubic-bezier(0.16, 1, 0.3, 1) 0.8s;
+  pointer-events: none;
+  z-index: 10; /* 캐릭터 이미지 뒤로 글씨가 묻히지 않도록 z-index 부여 */
+}
+
+.inside-view.active .dialogue-bubble {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* 글자 낱개 상승 애니메이션 */
+.animated-char {
+  display: inline-block;
+  opacity: 0;
+  transform: translateY(8px);
+  transition: transform 0.3s ease, opacity 0.3s ease;
+}
+
+.inside-view.active .animated-char {
+  animation: char-reveal 0.35s cubic-bezier(0.25, 1, 0.5, 1) forwards;
+  animation-delay: calc(var(--char-index) * 0.04s + 1.2s);
+}
+
+@keyframes char-reveal {
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* 대사창 화살표 제거 */
+.dialogue-bubble::after {
+  display: none;
+}
+
+.dialogue-text {
+  font-family: var(--font-serif); /* Noto Serif KR 한글 세리프 폰트 적용 */
+  font-size: 1.25rem; /* 원래 크기로 롤백 */
+  color: #fff;
+  letter-spacing: 0.05em;
+  line-height: 1.6;
+  text-shadow: 
+    0 4px 12px rgba(0, 0, 0, 0.95),
+    0 0 8px rgba(0, 0, 0, 0.8); /* 원래 그림자로 롤백 */
+}
+
+.dialogue-speaker {
+  font-family: var(--font-title);
+  font-size: 0.95rem; /* 원래 크기로 롤백 */
+  color: var(--neon-gold);
+  text-transform: uppercase;
+  letter-spacing: 0.2em;
+  margin-bottom: 0.5rem;
+  display: block;
+  text-shadow: 
+    0 0 10px rgba(255, 183, 0, 0.4),
+    0 2px 4px rgba(0, 0, 0, 0.9);
+}
+
+/* ==========================================================================
+   4. 애니메이션 키프레임 (@keyframes)
+   ========================================================================== */
+
+@keyframes neon-pulse-red {
+  0% {
+    text-shadow: 
+      0 0 5px #fff,
+      0 0 10px var(--neon-red),
+      0 0 20px var(--neon-red);
+  }
+  100% {
+    text-shadow: 
+      0 0 8px #fff,
+      0 0 20px var(--neon-red),
+      0 0 40px var(--neon-red),
+      0 0 60px rgba(255, 42, 95, 0.5);
+  }
+}
+
+@keyframes neon-pulse-gold {
+  0% {
+    text-shadow: 0 0 5px rgba(255, 183, 0, 0.4);
+  }
+  100% {
+    text-shadow: 
+      0 0 15px rgba(255, 183, 0, 0.8),
+      0 0 25px rgba(255, 183, 0, 0.4);
+  }
+}
+
+@keyframes pulse-text {
+  0% {
+    opacity: 0.4;
+  }
+  100% {
+    opacity: 0.8;
+  }
+}
+
+
+
+/* 파이프 연기 피어오르는 효과 */
+@keyframes smoke-rise {
+  0% {
+    transform: translate(0, 0) scale(0.6);
+    opacity: 0;
+  }
+  10% {
+    opacity: 0.45;
+  }
+  40% {
+    transform: translate(-15px, -40px) scale(2);
+    opacity: 0.2;
+  }
+  80% {
+    transform: translate(-25px, -80px) scale(3.5);
+    opacity: 0.05;
+  }
+  100% {
+    transform: translate(-30px, -100px) scale(4.5);
+    opacity: 0;
+  }
+}
+
+/* ==========================================================================
+   5. 선택지 패널 (Right-side Choices Panel) - 재즈바 테마 적용
+   ========================================================================== */
+.choices-container {
+  position: absolute;
+  right: 6%;
+  top: 55%; /* 살짝 중앙 아래로 내려 배치 밸런스 조정 */
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem; /* 세로 간격을 넓혀 품격 있게 배치 */
+  z-index: 15;
+  pointer-events: none;
+}
+
+.choices-container.active {
+  pointer-events: all;
+}
+
+.choice-card {
+  background: rgba(18, 14, 11, 0.85); /* 묵직한 오크우드 및 위스키 톤의 어두운 갈색 배경 */
+  border: 1px solid rgba(255, 183, 0, 0.15); /* 은은한 황동색(Brass) 외곽 보더 */
+  border-left: 4px solid var(--neon-gold); /* 네온 블루 대신 중후한 골드로 변경 */
+  padding: 1.25rem 2.2rem;
+  border-radius: 4px; /* 정제된 느낌을 위해 둥글기를 조금 깎아 4px로 설정 */
+  width: 440px;
+  text-align: left;
+  cursor: pointer;
+  color: rgba(255, 255, 255, 0.95);
+  font-size: 0.98rem;
+  font-family: var(--font-serif); /* Noto Serif KR 한글 세리프 폰트 적용 */
+  box-shadow: 
+    0 12px 35px rgba(0, 0, 0, 0.7),
+    inset 0 0 15px rgba(0, 0, 0, 0.5); /* 안쪽 음영으로 고풍스러운 가죽 패널 느낌 부여 */
+  backdrop-filter: blur(15px);
+  transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  outline: none;
+  
+  /* 등장 애니메이션 초기값 */
+  opacity: 0;
+  transform: translateX(40px);
+}
+
+.choices-container.active .choice-card {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+/* 순차적 등장 딜레이 */
+.choices-container.active .choice-card:nth-child(1) { transition-delay: 0.1s; }
+.choices-container.active .choice-card:nth-child(2) { transition-delay: 0.25s; }
+.choices-container.active .choice-card:nth-child(3) { transition-delay: 0.4s; }
+
+.choice-card:hover {
+  border-color: rgba(255, 183, 0, 0.4);
+  border-left-color: #fff; /* 호버 시 포인트를 화이트 골드로 승격 */
+  transform: translate(-8px, -2px); /* 왼쪽 위로 슬라이드 및 부유 연출 */
+  box-shadow: 
+    -6px 12px 30px rgba(255, 183, 0, 0.15),
+    0 20px 45px rgba(0, 0, 0, 0.85);
+  background: rgba(28, 20, 15, 0.9); /* 은은하게 밝아지는 나무 재질의 텍스처 무드 */
+  color: var(--neon-gold);
+}
+
+.choice-num {
+  font-family: var(--font-title); /* 클래식 세리프 폰트 */
+  font-weight: 600;
+  font-size: 1.15rem;
+  color: var(--neon-gold); /* 숫자도 골드로 일체화 */
+  margin-right: 0.7rem;
+  letter-spacing: 0.1em;
+  transition: color 0.3s ease;
+}
+
+.choice-card:hover .choice-num {
+  color: #fff;
+}
+
+/* 빠른 글자 타이핑 연출 (선택 답변용) */
+.animated-char-fast {
+  display: inline-block;
+  opacity: 0;
+  transform: translateY(6px);
+}
+
+.inside-view.active .animated-char-fast {
+  animation: char-reveal-fast 0.25s cubic-bezier(0.25, 1, 0.5, 1) forwards;
+  animation-delay: calc(var(--char-index) * 0.025s);
+}
+
+@keyframes char-reveal-fast {
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ==========================================================================
+   6. 카운터 테이블 오버레이 & 재료 트레이 (Bar Table Overlay)
+   ========================================================================== */
+.bar-table-overlay {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 250px;
+  z-index: 8; /* 바텐더보다 앞, 모달/선택지보다 뒤 */
+  pointer-events: none;
+  transform: translateY(100%);
+  transition: transform 1.2s cubic-bezier(0.16, 1, 0.3, 1);
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+}
+
+.bar-table-overlay.active {
+  transform: translateY(0);
+}
+
+.bar-table-image {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 100%;
+  max-width: 1400px;
+  height: 100%;
+  object-fit: cover;
+  filter: drop-shadow(0 -15px 30px rgba(0, 0, 0, 0.9));
+}
+
+/* 재료 배치 트레이 */
+.ingredients-tray {
+  position: absolute;
+  bottom: 45px; /* 약간 아래로 내려 밸런스 조정 */
+  left: 50%;
+  transform: translateX(-50%);
+  width: 90%;
+  max-width: 960px;
+  display: flex;
+  justify-content: center;
+  gap: 1.5rem; /* 카드들 사이 간격 부여 */
+  align-items: center;
+  z-index: 9;
+}
+
+.ingredient-card {
+  background: transparent; /* 카드 배경색 제거 */
+  border: none; /* 카드 테두리 제거 */
+  box-shadow: none; /* 카드 바깥 그림자 제거 */
+  display: flex;
+  flex-direction: column; /* 세로 정렬로 변경 */
+  align-items: center;
+  justify-content: center;
+  width: 120px;
+  height: 145px;
+  opacity: 0;
+  transform: translateY(40px);
+  transition: all 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.ingredient-card.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.ingredient-image-wrapper {
+  width: 70px;
+  height: 70px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin-bottom: 0.6rem;
+  filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.5));
+}
+
+.ingredient-image {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+
+.ingredient-name {
+  color: #fff;
+  font-family: var(--font-serif);
+  font-size: 0.82rem; /* 카드가 좁아졌으므로 폰트 크기 미세 축소 */
+  letter-spacing: 0.03em;
+  text-align: center;
+  line-height: 1.2;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.8); /* 뒷배경에 묻히지 않게 그림자 추가 */
+}
+
+/* ==========================================================================
+   7. 최종 완성 칵테일 서빙 모달 (Cocktail Modal)
+   ========================================================================== */
+.cocktail-modal-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(5, 5, 8, 0.85);
+  backdrop-filter: blur(8px);
+  z-index: 20;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  animation: fade-in-modal 0.6s ease forwards;
+}
+
+.cocktail-modal-card {
+  background: rgba(18, 14, 11, 0.95); /* 위스키 고풍 테마 */
+  border: 2px solid rgba(255, 183, 0, 0.3);
+  border-radius: 8px;
+  width: 580px;
+  padding: 2.2rem;
+  box-shadow: 
+    0 25px 60px rgba(0, 0, 0, 0.95),
+    0 0 40px rgba(255, 183, 0, 0.1);
+  transform: scale(0.9);
+  opacity: 0;
+  animation: scale-up-card 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.1s forwards;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.modal-header {
+  text-align: center;
+  border-bottom: 1px solid rgba(255, 183, 0, 0.15);
+  padding-bottom: 1rem;
+}
+
+.modal-subtitle {
+  font-family: var(--font-title);
+  color: var(--neon-gold);
+  font-size: 0.85rem;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  display: block;
+  margin-bottom: 0.4rem;
+}
+
+.modal-title {
+  font-family: var(--font-title);
+  color: #fff;
+  font-size: 2rem;
+  letter-spacing: 0.1em;
+  text-shadow: 0 0 15px rgba(255, 255, 255, 0.2);
+}
+
+.modal-body {
+  display: flex;
+  gap: 1.5rem;
+  align-items: flex-start;
+}
+
+.modal-image-wrapper {
+  flex-shrink: 0;
+  width: 180px;
+  height: 180px;
+  border-radius: 6px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 183, 0, 0.2);
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.6);
+}
+
+.modal-cocktail-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.modal-details {
+  flex-grow: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 1.2rem;
+}
+
+.box-label {
+  font-family: var(--font-title);
+  font-size: 0.78rem;
+  color: var(--neon-gold);
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  display: block;
+  margin-bottom: 0.4rem;
+}
+
+.meaning-text {
+  font-family: var(--font-serif);
+  font-size: 1.1rem;
+  font-style: italic;
+  line-height: 1.5;
+  color: #f0eae1;
+}
+
+.ingredients-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.ingredient-badge {
+  background: rgba(255, 183, 0, 0.08);
+  border: 1px solid rgba(255, 183, 0, 0.2);
+  color: rgba(255, 255, 255, 0.85);
+  padding: 0.3rem 0.7rem;
+  border-radius: 4px;
+  font-size: 0.8rem;
+  font-family: var(--font-body);
+}
+
+.modal-footer {
+  text-align: center;
+  padding-top: 1rem;
+  border-top: 1px solid rgba(255, 183, 0, 0.15);
+}
+
+/* 들이켜기 버튼 */
+.btn-drink {
+  font-family: var(--font-serif);
+  font-size: 1.05rem;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  color: #fff;
+  background: rgba(28, 20, 15, 0.6);
+  border: 1px solid var(--neon-gold);
+  padding: 0.9rem 2.5rem;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.4);
+}
+
+.btn-drink:hover {
+  background: var(--neon-gold);
+  color: var(--bg-dark);
+  box-shadow: 
+    0 0 25px var(--neon-gold),
+    0 10px 30px rgba(0, 0, 0, 0.6);
+  transform: translateY(-2px);
+}
+
+/* ==========================================================================
+   8. 신규 연출용 키프레임 (@keyframes)
+   ========================================================================== */
+@keyframes fade-in-modal {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes scale-up-card {
+  from {
+    opacity: 0;
+    transform: scale(0.9) translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+/* ==========================================================================
+   9. 자유 입력창 및 감상평 입력창 (Custom Input Form)
+   ========================================================================== */
+.custom-input-form {
+  background: rgba(18, 14, 11, 0.85); /* 오크우드 위스키 톤 */
+  border: 1px solid rgba(255, 183, 0, 0.2);
+  padding: 0.8rem 1.2rem;
+  border-radius: 4px;
+  width: 440px;
+  display: flex;
+  gap: 0.8rem;
+  align-items: center;
+  box-shadow: 
+    0 10px 25px rgba(0, 0, 0, 0.6),
+    inset 0 0 10px rgba(0, 0, 0, 0.4);
+  backdrop-filter: blur(15px);
+  
+  /* 선택지 카드와 일치하는 등장 트랜지션 정의 */
+  opacity: 0;
+  transform: translateX(40px);
+  transition: 
+    opacity 0.4s cubic-bezier(0.16, 1, 0.3, 1), 
+    transform 0.4s cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 0.3s ease, 
+    box-shadow 0.3s ease;
+  margin-top: 0.5rem; /* 선택지 카드 목록 아래에 가볍게 여백 */
+}
+
+/* 일반 대화 모드: 컨테이너 활성화 시 3번째 선택지가 나타난 직후인 0.8s 딜레이 후 슬라이드로 등장 */
+.choices-container.active > .custom-input-form {
+  opacity: 1;
+  transform: translateX(0);
+  transition-delay: 0.8s, 0.8s, 0s, 0s;
+}
+
+/* 감상평 모드: 안내 문구 노출과 함께 0.15s 짧은 딜레이 후 즉시 슬라이드로 등장 */
+.choices-container.active .review-input-section .custom-input-form {
+  opacity: 1;
+  transform: translateX(0);
+  transition-delay: 0.15s, 0.15s, 0s, 0s;
+}
+
+.custom-input-form:focus-within {
+  border-color: rgba(255, 183, 0, 0.5);
+  box-shadow: 
+    0 0 15px rgba(255, 183, 0, 0.25),
+    0 10px 30px rgba(0, 0, 0, 0.8);
+}
+
+.custom-input-field {
+  flex-grow: 1;
+  background: transparent;
+  border: none;
+  outline: none;
+  color: #fff;
+  font-family: var(--font-serif); /* Noto Serif KR 적용 */
+  font-size: 0.95rem;
+  letter-spacing: 0.03em;
+  padding: 0.4rem 0;
+}
+
+.custom-input-field::placeholder {
+  color: rgba(255, 255, 255, 0.4);
+  font-style: italic;
+}
+
+.custom-input-btn {
+  font-family: var(--font-serif);
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: var(--neon-gold);
+  background: rgba(255, 183, 0, 0.08);
+  border: 1px solid rgba(255, 183, 0, 0.3);
+  padding: 0.4rem 1.2rem;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.custom-input-btn:hover {
+  background: var(--neon-gold);
+  color: var(--bg-dark);
+  border-color: var(--neon-gold);
+}
+
+/* ==========================================================================
+   10. 취함 수치 스테이터스 및 취기 단계별 시각 효과 (Drunk Level UI & Visuals)
+   ========================================================================== */
+
+/* 10-1. 좌측 하단 취함 수치 스테이터스 바 */
+/* 10-1. 좌측 하단 취함 수치 위스키 잔 게이지 */
+.drunk-status-container {
+  position: absolute;
+  left: 2.5rem;
+  bottom: 2.5rem;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  background: transparent; /* 뒷배경 박스 걷어냄 */
+  border: none;
+  padding: 0;
+  border-radius: 0;
+  backdrop-filter: none;
+  z-index: 15;
+  box-shadow: none;
+  transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.drunk-status-container:hover {
+  transform: translateY(-4px) scale(1.05);
+}
+
+/* 위스키 잔 래퍼 */
+.whiskey-glass-wrapper {
+  position: relative;
+  width: 72px;
+  height: 96px;
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+}
+
+/* 컵 내부에서 차오르는 위스키 액체 */
+.whiskey-liquid {
+  position: absolute;
+  bottom: 9px;   /* 컵 아래 유리 바닥 두께 보정 */
+  left: 9px;     /* 좌우 벽 두께 보정 */
+  right: 9px;
+  background: linear-gradient(to top, #ff5500, #ffb700);
+  box-shadow: 
+    0 0 12px rgba(255, 85, 0, 0.75),
+    0 0 22px rgba(255, 183, 0, 0.55);
+  border-radius: 0 0 4px 4px;
+  transition: height 1.2s cubic-bezier(0.16, 1, 0.3, 1);
+  max-height: calc(100% - 18px); /* 컵 입구 바로 아래까지만 채움 */
+}
+
+/* 위스키 잔 이미지 */
+.whiskey-glass-img {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+  z-index: 2; /* 액체 레이어 위를 덮음 */
+  filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.6));
+}
+
+.drunk-bar-info {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.drunk-bar-label {
+  font-family: var(--font-title);
+  font-size: 0.75rem;
+  color: var(--neon-gold);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.8);
+}
+
+.drunk-percentage {
+  font-family: var(--font-body);
+  font-size: 1.45rem;
+  color: #fff;
+  font-weight: 600;
+  text-shadow: 
+    0 2px 6px rgba(0, 0, 0, 0.95),
+    0 0 10px rgba(255, 183, 0, 0.45);
+}
+
+/* 10-2. 단계별 시각 효과 (Vignette, Sway, Blur) */
+
+/* 30% 이상: 네온 비네팅 오버레이 */
+.drunk-overlay-vignette {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  box-shadow: inset 0 0 100px rgba(189, 0, 255, 0);
+  transition: box-shadow 3s ease-in-out;
+  z-index: 7;
+}
+
+.inside-view.drunk-level-30 .drunk-overlay-vignette {
+  box-shadow: 
+    inset 0 0 80px rgba(189, 0, 255, 0.25),
+    inset 0 0 150px rgba(255, 42, 95, 0.15);
+}
+
+.inside-view.drunk-level-60 .drunk-overlay-vignette {
+  box-shadow: 
+    inset 0 0 110px rgba(189, 0, 255, 0.4),
+    inset 0 0 200px rgba(255, 42, 95, 0.25);
+}
+
+.inside-view.drunk-level-90 .drunk-overlay-vignette {
+  box-shadow: 
+    inset 0 0 140px rgba(189, 0, 255, 0.55),
+    inset 0 0 250px rgba(255, 42, 95, 0.38);
+}
+
+/* 60% 이상: 화면 흔들림 효과 */
+@keyframes drunk-sway {
+  0% {
+    transform: translate(0, 0) scale(1) rotate(0deg);
+  }
+  25% {
+    transform: translate(-3px, 2px) scale(1.002) rotate(-0.3deg);
+  }
+  50% {
+    transform: translate(2px, -2px) scale(1.004) rotate(0.2deg);
+  }
+  75% {
+    transform: translate(-2px, -1px) scale(1.002) rotate(-0.15deg);
+  }
+  100% {
+    transform: translate(0, 0) scale(1) rotate(0deg);
+  }
+}
+
+.inside-view.drunk-level-60 {
+  animation: drunk-sway 10s ease-in-out infinite;
+}
+
+.inside-view.drunk-level-90 {
+  animation: drunk-sway 6s ease-in-out infinite;
+}
+
+/* 90% 이상: 퓽스턴 캐릭터 및 말풍선 미세 블러 */
+.inside-view.drunk-level-90 .bartender-image,
+.inside-view.drunk-level-90 .dialogue-bubble {
+  filter: blur(1.2px) drop-shadow(0 10px 20px rgba(0, 0, 0, 0.8));
+  transition: filter 1.5s ease-in-out;
+}
+
+/* 10-3. 100% (만취 / 필름 끊김) 암전 및 강제 퇴장 오버레이 */
+.passed-out-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: #030305;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 2.5s cubic-bezier(0.25, 1, 0.5, 1);
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding: 2rem;
+}
+
+.passed-out-overlay.active {
+  opacity: 1;
+  pointer-events: all;
+}
+
+.passed-out-content {
+  text-align: center;
+  max-width: 580px;
+  transform: translateY(20px);
+  transition: transform 2.5s cubic-bezier(0.16, 1, 0.3, 1) 0.5s;
+}
+
+.passed-out-overlay.active .passed-out-content {
+  transform: translateY(0);
+}
+
+.passed-out-title {
+  font-family: var(--font-title);
+  font-size: 2.2rem;
+  color: var(--neon-gold);
+  letter-spacing: 0.15em;
+  margin-bottom: 1.5rem;
+  text-shadow: 
+    0 0 10px rgba(255, 183, 0, 0.4),
+    0 0 25px rgba(255, 183, 0, 0.2);
+  animation: neon-pulse-gold 2s infinite alternate;
+}
+
+.passed-out-text {
+  font-family: var(--font-serif);
+  font-size: 1.15rem;
+  color: rgba(245, 245, 250, 0.85);
+  line-height: 1.8;
+  margin-bottom: 3.5rem;
+  letter-spacing: 0.05em;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.9);
+}
+
+.btn-passed-out-exit {
+  font-family: var(--font-serif);
+  font-size: 1.05rem;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  color: #fff;
+  background: rgba(28, 20, 15, 0.8);
+  border: 1px solid var(--neon-gold);
+  padding: 0.9rem 2.8rem;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.6);
+  outline: none;
+}
+
+.btn-passed-out-exit:hover {
+  background: var(--neon-gold);
+  color: var(--bg-dark);
+  box-shadow: 
+    0 0 25px var(--neon-gold),
+    0 8px 25px rgba(0, 0, 0, 0.7);
+  transform: translateY(-2px);
+}
+
+/* 10-4. 양피지 메뉴판 스타일 가이드 모달 (이미지 기반) */
+.menu-guide-image-container {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  max-width: 520px;
+  width: 90%;
+  animation: scale-up-card 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.menu-guide-large-img {
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+  filter: drop-shadow(0 25px 60px rgba(0, 0, 0, 0.95));
+}
+
+/* 이미지 하단에 깔끔하게 뜨는 닫기 버튼 */
+.btn-guide-close-overlay {
+  font-family: var(--font-serif);
+  font-size: 1rem;
+  font-weight: 500;
+  color: #fff;
+  background: rgba(18, 14, 11, 0.85); /* 위스키 오크우드 톤 반투명 */
+  border: 1px solid var(--neon-gold);
+  padding: 0.8rem 3rem;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  box-shadow: 
+    0 8px 20px rgba(0, 0, 0, 0.6),
+    0 0 10px rgba(255, 183, 0, 0.15);
+  outline: none;
+}
+
+.btn-guide-close-overlay:hover {
+  background: var(--neon-gold);
+  color: var(--bg-dark);
+  box-shadow: 
+    0 0 25px var(--neon-gold),
+    0 8px 25px rgba(0, 0, 0, 0.8);
+  transform: translateY(-2px);
+}
+
+/* ==========================================================================
+   11. 귀가 및 집 독백 화면 스타일
+   ========================================================================== */
+
+/* 귀가 중 블랙 아웃 트랜지션 */
+.heading-home-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: #000;
+  z-index: 9999;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  animation: fade-in-overlay 0.8s ease-in forwards;
+}
+
+.heading-home-text {
+  font-family: var(--font-serif);
+  font-size: 1.5rem;
+  color: #e5d4c0;
+  text-shadow: 0 0 15px rgba(229, 212, 192, 0.5);
+  opacity: 0;
+  animation: fade-text-pulse 3s ease-in-out forwards;
+}
+
+.heading-home-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.5rem;
+  text-align: center;
+}
+
+.heading-home-loading {
+  font-family: var(--font-serif);
+  font-size: 0.95rem;
+  color: rgba(229, 212, 192, 0.4);
+  font-style: italic;
+  letter-spacing: 0.05em;
+  animation: pulse-loading 2s infinite ease-in-out;
+}
+
+@keyframes pulse-loading {
+  0%, 100% { opacity: 0.2; }
+  50% { opacity: 0.8; }
+}
+
+/* 집 내부 뷰 */
+.home-view {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 999;
+  animation: fade-in-home 2s ease-out forwards;
+}
+
+.home-background {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-size: cover;
+  background-position: center;
+  filter: brightness(0.45) contrast(1.1) saturate(0.9);
+  z-index: 1;
+}
+
+/* 글래스모피즘 독백 컨테이너 */
+.home-monologue-container {
+  position: relative;
+  z-index: 2;
+  background: rgba(12, 10, 15, 0.75);
+  backdrop-filter: blur(15px);
+  -webkit-backdrop-filter: blur(15px);
+  border: 1px solid rgba(229, 212, 192, 0.15);
+  padding: 2.8rem 3.5rem;
+  border-radius: 16px;
+  max-width: 620px;
+  width: 90%;
+  text-align: center;
+  box-shadow: 
+    0 20px 50px rgba(0, 0, 0, 0.95),
+    0 0 30px rgba(229, 212, 192, 0.03);
+  animation: scale-up-monologue 1.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.home-monologue-text {
+  font-family: var(--font-serif);
+  font-size: 1.25rem;
+  line-height: 1.85;
+  color: #e5d4c0;
+  margin-bottom: 2.2rem;
+  min-height: 90px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  letter-spacing: 0.03em;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.8);
+  animation: fade-in-text 0.8s ease forwards;
+}
+
+.home-monologue-footer {
+  display: flex;
+  justify-content: center;
+}
+
+/* 다음/초기화 프리미엄 버튼 */
+.btn-monologue-next,
+.btn-monologue-reset {
+  font-family: var(--font-serif);
+  font-size: 1rem;
+  font-weight: 500;
+  letter-spacing: 0.05em;
+  color: #e5d4c0;
+  background: rgba(26, 22, 18, 0.7);
+  border: 1px solid rgba(229, 212, 192, 0.4);
+  padding: 0.85rem 3rem;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5);
+  outline: none;
+}
+
+.btn-monologue-next:hover {
+  background: rgba(229, 212, 192, 0.15);
+  border-color: rgba(229, 212, 192, 0.8);
+  box-shadow: 
+    0 0 20px rgba(229, 212, 192, 0.25),
+    0 4px 15px rgba(0, 0, 0, 0.6);
+  transform: translateY(-1px);
+}
+
+.btn-monologue-reset:hover {
+  background: var(--neon-gold);
+  color: var(--bg-dark);
+  border-color: var(--neon-gold);
+  box-shadow: 
+    0 0 25px var(--neon-gold),
+    0 8px 25px rgba(255, 183, 0, 0.4);
+  transform: translateY(-2px);
+}
+
+/* 귀가 및 독백 애니메이션 키프레임 */
+@keyframes fade-in-overlay {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes fade-text-pulse {
+  0% { opacity: 0; transform: translateY(12px); }
+  25% { opacity: 1; transform: translateY(0); }
+  75% { opacity: 1; transform: translateY(0); }
+  100% { opacity: 0; transform: translateY(-12px); }
+}
+
+@keyframes fade-in-home {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes scale-up-monologue {
+  from {
+    opacity: 0;
+    transform: scale(0.96) translateY(15px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes fade-in-text {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ==========================================================================
+   12. 흡연 시퀀스 UI 및 연출 스타일
+   ========================================================================== */
+
+/* 흡연 뷰 전체 컨테이너 및 페이드 인 연출 */
+.smoking-view {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 999;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  animation: fade-in-view 1.5s ease-in-out forwards;
+}
+
+@keyframes fade-in-view {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+
+
+/* 중앙 집중화된 1인칭 흡연 HUD */
+.smoking-hud-container.centered {
+  position: relative;
+  z-index: 10;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+  padding: 4rem 2rem 2rem 2rem;
+  box-sizing: border-box;
+}
+
+/* 상단 게이지 바 영역 */
+.smoking-top-bar {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  z-index: 12;
+}
+
+.centered-gauge {
+  width: 320px;
+  background: rgba(10, 8, 12, 0.7);
+  padding: 1rem 1.5rem;
+  border-radius: 20px;
+  border: 1px solid rgba(229, 212, 192, 0.15);
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.centered-gauge .cigarette-bar-container {
+  width: 100%;
+  height: 6px;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 3px;
+  overflow: hidden;
+  margin-bottom: 0.5rem;
+}
+
+.centered-gauge .cigarette-bar-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #ff4500, #ffa500, #ffebcd);
+  box-shadow: 0 0 12px rgba(255, 69, 0, 0.8);
+  transition: width 0.15s linear;
+}
+
+.centered-gauge .gauge-percentage {
+  font-size: 0.85rem;
+  color: var(--neon-gold);
+  font-family: var(--font-serif);
+  font-weight: 500;
+  letter-spacing: 0.05em;
+}
+
+.smoking-space-guide {
+  font-size: 0.8rem;
+  color: rgba(229, 212, 192, 0.5);
+  margin-top: 0.6rem;
+  font-style: italic;
+  letter-spacing: 0.05em;
+  text-shadow: 0 2px 4px rgba(0,0,0,0.8);
+  animation: pulse-text 1.5s infinite alternate;
+}
+
+/* 화면 정중앙 AI 독백 영역 */
+.smoking-center-thoughts {
+  width: 100%;
+  max-width: 750px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-grow: 1;
+  z-index: 12;
+  margin-bottom: 6rem; /* 손 이미지와의 겹침 방지 여백 */
+}
+
+.transparent-card {
+  background: none !important;
+  border: none !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  text-align: center;
+  padding: 0 1rem;
+}
+
+.smoking-thought-text {
+  font-family: var(--font-serif);
+  font-size: 1.6rem;
+  line-height: 1.8;
+  color: #e5d4c0;
+  text-shadow: 
+    0 0 15px rgba(229, 212, 192, 0.4),
+    0 4px 12px rgba(0, 0, 0, 0.95);
+  letter-spacing: 0.05em;
+  font-weight: 300;
+}
+
+.smoking-thought-text.loading-monologue {
+  font-size: 1.1rem;
+  color: rgba(229, 212, 192, 0.5);
+  font-style: italic;
+}
+
+/* 독백이 자동으로 전환될 때의 페이드 인 애니메이션 */
+.auto-fade {
+  animation: fade-in-monologue 1.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes fade-in-monologue {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* 1인칭 손 이미지 배치 */
+.smoking-hand-wrapper {
+  position: absolute;
+  bottom: -40px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 45%;
+  max-width: 480px;
+  height: 50%;
+  pointer-events: none;
+  z-index: 11;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.smoking-hand-img {
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+  transition: transform 0.8s cubic-bezier(0.25, 1, 0.5, 1), filter 0.8s ease;
+  filter: drop-shadow(0 15px 30px rgba(0, 0, 0, 0.95));
+}
+
+/* 흡연 및 라이팅 시 1인칭 손 상승 모션 */
+.smoking-hand-img.idle {
+  transform: translateY(40px) scale(0.95);
+}
+
+.smoking-hand-img.lighting {
+  transform: translateY(-40px) scale(1.02) rotate(1deg);
+  animation: lighter-shake-subtle 0.15s infinite alternate;
+}
+
+.smoking-hand-img.inhaling {
+  transform: translateY(-90px) scale(1.08) rotate(0deg);
+  filter: drop-shadow(0 0 30px rgba(255, 69, 0, 0.6)) drop-shadow(0 15px 40px rgba(0, 0, 0, 0.95));
+}
+
+@keyframes lighter-shake-subtle {
+  0% { transform: translateY(-40px) scale(1.02) rotate(0.8deg); }
+  100% { transform: translateY(-38px) scale(1.02) rotate(1.2deg); }
+}
+
+/* 담배 다 피웠을 때의 복귀 액션 영역 */
+.smoking-exit-action {
+  position: absolute;
+  bottom: 8%;
+  z-index: 13;
+  animation: fade-in-action 1s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.btn-exit-smoking {
+  background: rgba(10, 8, 12, 0.85) !important;
+  border: 1px solid var(--neon-gold) !important;
+  color: var(--neon-gold) !important;
+  padding: 0.8rem 2.5rem !important;
+  font-size: 1rem !important;
+  border-radius: 30px !important;
+  box-shadow: 
+    0 0 15px rgba(255, 183, 0, 0.25),
+    0 8px 20px rgba(0,0,0,0.8) !important;
+  transition: all 0.3s ease !important;
+}
+
+.btn-exit-smoking:hover {
+  background: var(--neon-gold) !important;
+  color: #0c0a0f !important;
+  box-shadow: 
+    0 0 25px rgba(255, 183, 0, 0.55),
+    0 8px 25px rgba(0,0,0,0.9) !important;
+  transform: translateY(-2px);
+}
+
+@keyframes fade-in-action {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* 스페이스바 해제 시 담배 연기(exhale) 분사 애니메이션 */
+.exhale-smoke-container {
+  position: absolute;
+  bottom: 22%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 250px;
+  height: 250px;
+  pointer-events: none;
+  z-index: 15; /* 손 이미지 위에 렌더링 */
+}
+
+.smoke-puff {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: 65px;
+  height: 65px;
+  background: radial-gradient(circle, rgba(240, 240, 245, 0.75) 0%, rgba(190, 190, 200, 0.35) 45%, rgba(150, 150, 160, 0.1) 70%, transparent 90%);
+  border-radius: 50%;
+  filter: blur(12px);
+  transform: translateX(-50%);
+  opacity: 0;
+}
+
+.puff-1 {
+  animation: exhale-puff-up 2.2s cubic-bezier(0.1, 0.7, 0.25, 1) forwards;
+}
+
+.puff-2 {
+  animation: exhale-puff-up 2.2s cubic-bezier(0.1, 0.7, 0.25, 1) 0.3s forwards;
+  width: 95px;
+  height: 95px;
+}
+
+.puff-3 {
+  animation: exhale-puff-up 2.2s cubic-bezier(0.1, 0.7, 0.25, 1) 0.6s forwards;
+  width: 125px;
+  height: 125px;
+}
+
+@keyframes exhale-puff-up {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, 0) scale(0.6);
+  }
+  15% {
+    opacity: 0.8;
+  }
+  50% {
+    opacity: 0.45;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -300px) scale(3.5);
+    filter: blur(30px);
+  }
+}
+
+
+
+
+

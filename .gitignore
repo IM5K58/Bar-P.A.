@@ -39,3 +39,15 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# backup files
+*.bak
+
+# Windows system files
+Thumbs.db
+ehthumbs.db
+desktop.ini
+
+# IDEs and editors
+.vscode/
+.idea/
